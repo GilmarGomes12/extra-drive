@@ -77,6 +77,17 @@ function normalizeRefuel(row: Record<string, unknown>): Refuel {
   };
 }
 
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === 'object') {
+    const obj = err as { message?: unknown; code?: unknown; details?: unknown };
+    const msg = typeof obj.message === 'string' ? obj.message : '';
+    const code = typeof obj.code === 'string' ? `[${obj.code}] ` : '';
+    if (msg) return `${code}${msg}`;
+  }
+  return fallback;
+}
+
 export function useAppData() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(!isSupabaseConfigured);
@@ -159,16 +170,17 @@ export function useAppData() {
           hourly_goal: Number(settingsRes.data.hourly_goal),
         });
       } else {
-        await supabase.from('user_settings').insert({ user_id: userId, ...DEFAULT_SETTINGS });
+        const { error: insertSettingsErr } = await supabase
+          .from('user_settings')
+          .upsert({ user_id: userId, ...DEFAULT_SETTINGS }, { onConflict: 'user_id' });
+        if (insertSettingsErr) throw insertSettingsErr;
         setSettings(DEFAULT_SETTINGS);
       }
 
       setShifts((shiftsRes.data ?? []).map((r) => normalizeShift(r)));
       setRefuels((refuelsRes.data ?? []).map((r) => normalizeRefuel(r)));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Erro ao carregar dados do Supabase.'
-      );
+      setError(extractErrorMessage(err, 'Erro ao carregar dados do Supabase.'));
     } finally {
       setLoading(false);
     }
