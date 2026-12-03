@@ -73,7 +73,7 @@ Funciona de forma idêntica no **iPhone (Safari)**, **Android (incluindo aparelh
 
 ### 1. Clonar e instalar dependências
 ```bash
-git clone https://github.com/SEU_USUARIO/extra-drive.git
+git clone https://github.com/GilmarGomes12/extra-drive.git
 cd extra-drive
 npm install
 ```
