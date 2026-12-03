@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import { useAppData } from './hooks/useAppData';
 import { computeRefuelSummary, computeShiftMetrics } from './lib/calculations';
+import { supabaseConfigError } from './lib/supabase';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { StartShiftModal } from './components/StartShiftModal';
@@ -103,6 +104,26 @@ export function App() {
       shiftsCount: recent.length,
     };
   }, [completedShiftMetrics, settings.include_maintenance_in_profit]);
+
+  if (supabaseConfigError) {
+    return (
+      <div className="min-h-dvh bg-[#090d16] text-slate-100 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-slate-900 border border-rose-500/40 rounded-2xl p-6 space-y-3">
+          <div className="flex items-center gap-2 text-rose-400 font-bold">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <span>Configuração do Supabase inválida</span>
+          </div>
+          <p className="text-sm text-slate-300">{supabaseConfigError}</p>
+          <p className="text-xs text-slate-400">
+            Verifique em <strong>Vercel → Environment Variables</strong> se os valores de{' '}
+            <code className="text-amber-300">VITE_SUPABASE_URL</code> e{' '}
+            <code className="text-amber-300">VITE_SUPABASE_ANON_KEY</code> contêm apenas o valor
+            (sem o nome da variável antes do sinal <code>=</code>).
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!authReady) {
     return (
