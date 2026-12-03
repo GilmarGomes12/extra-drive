@@ -161,3 +161,11 @@ CREATE POLICY "refuels_update_own" ON public.refuels
 DROP POLICY IF EXISTS "refuels_delete_own" ON public.refuels;
 CREATE POLICY "refuels_delete_own" ON public.refuels
   FOR DELETE USING (auth.uid() = user_id);
+
+-- ============================================================================
+-- 6. Permissões de tabela para usuários autenticados (RLS continua filtrando por user_id)
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.shifts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.refuels TO authenticated;
